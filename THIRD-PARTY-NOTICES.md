@@ -775,7 +775,7 @@ edit it by hand.
 
 Used by:
 
-- `dompurify` 3.4.17
+- `dompurify` 3.5.0
 
 ```
 Apache License
@@ -985,7 +985,7 @@ Apache License
 
 Used by:
 
-- `marked` 18.2.0
+- `marked` 18.4.0
 
 ```
 # License information

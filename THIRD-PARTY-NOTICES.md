@@ -775,7 +775,7 @@ edit it by hand.
 
 Used by:
 
-- `dompurify` 3.5.0
+- `dompurify` 3.5.1
 
 ```
 Apache License

@@ -985,7 +985,7 @@ Apache License
 
 Used by:
 
-- `marked` 18.4.0
+- `marked` 18.4.1
 
 ```
 # License information

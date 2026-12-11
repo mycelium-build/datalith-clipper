@@ -9,7 +9,7 @@ import {
     PORT_MIN,
     splitBaseUrl,
 } from "../../lib/settings-schema"
-import type { VaultsResponse } from "../../shared/messages"
+import type { ChestsResponse } from "../../shared/messages"
 import { hasOriginPermission, requestOriginPermission } from "../permissions"
 import type { PageContext } from "../state"
 import { exportPayload, importSettings } from "../state"
@@ -53,10 +53,10 @@ export function renderGeneral(ctx: PageContext): HTMLElement {
         ]),
     )
 
-    const vaultSection = buildVaultSection()
+    const chestSection = buildChestSection()
     container.append(
-        pageSection("Connection", [buildConnectionSection(ctx, vaultSection.reload)]),
-        pageSection("Vaults", [vaultSection.root]),
+        pageSection("Connection", [buildConnectionSection(ctx, chestSection.reload)]),
+        pageSection("Chests", [chestSection.root]),
     )
 
     const themeOptionsFor = (mode: string) =>
@@ -127,16 +127,16 @@ export function renderGeneral(ctx: PageContext): HTMLElement {
     return container
 }
 
-function buildVaultSection(): { root: HTMLElement; reload: () => void } {
+function buildChestSection(): { root: HTMLElement; reload: () => void } {
     const select = document.createElement("select")
-    select.className = "text-input vault-select"
+    select.className = "text-input chest-select"
     select.disabled = true
-    select.append(new Option("Loading vaults…", ""))
-    const sync = actionButton("Sync", () => void loadVaults(select))
-    void loadVaults(select)
+    select.append(new Option("Loading chests…", ""))
+    const sync = actionButton("Sync", () => void loadChests(select))
+    void loadChests(select)
     return {
         root: el("div", { className: "field-row" }, [select, sync]),
-        reload: () => void loadVaults(select),
+        reload: () => void loadChests(select),
     }
 }
 
@@ -217,23 +217,23 @@ function debounce(run: () => void, waitMs: number): () => void {
     }
 }
 
-async function loadVaults(select: HTMLSelectElement): Promise<void> {
-    select.replaceChildren(new Option("Loading vaults…", ""))
+async function loadChests(select: HTMLSelectElement): Promise<void> {
+    select.replaceChildren(new Option("Loading chests…", ""))
     select.disabled = true
-    const response: VaultsResponse = await browser.runtime.sendMessage({ type: "get-vaults" })
+    const response: ChestsResponse = await browser.runtime.sendMessage({ type: "get-chests" })
     if (!response.ok) {
         select.replaceChildren(new Option(`Unavailable — ${response.error}`, ""))
         select.disabled = true
         return
     }
-    if (response.vaults.length === 0) {
-        select.replaceChildren(new Option("No vaults configured in Datalith.", ""))
+    if (response.chests.length === 0) {
+        select.replaceChildren(new Option("No chests configured in Datalith.", ""))
         select.disabled = true
         return
     }
-    const options = response.vaults.map((vault) => {
-        const option = new Option(vault.name, vault.name)
-        option.title = vault.path
+    const options = response.chests.map((chest) => {
+        const option = new Option(chest.name, chest.name)
+        option.title = chest.path
         return option
     })
     select.replaceChildren(...options)

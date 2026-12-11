@@ -8,7 +8,7 @@
 * **background:** interpreter ([1611a17](https://github.com/mycelium-build/datalith-clipper/commit/1611a17c18ab642ebb40d8f6c171998a084c7407))
 * **background:** interpreter message ([64b0230](https://github.com/mycelium-build/datalith-clipper/commit/64b023038ae1b6d1a0012c02f3be37fdd9b340f5))
 * **background:** listener ([7951c42](https://github.com/mycelium-build/datalith-clipper/commit/7951c42ecd502752064010805aec7d4d19623a67))
-* **background:** resolve vault ([f887d96](https://github.com/mycelium-build/datalith-clipper/commit/f887d963ecf608abbdd70ce328a07ebfd52dee14))
+* **background:** resolve chest ([f887d96](https://github.com/mycelium-build/datalith-clipper/commit/f887d963ecf608abbdd70ce328a07ebfd52dee14))
 * base style ([4122160](https://github.com/mycelium-build/datalith-clipper/commit/41221604ea503713031d525452e6eecd96fc66ab))
 * chrome manifest ([45cdadf](https://github.com/mycelium-build/datalith-clipper/commit/45cdadf8b28aae3c349597ffe7bb38c5a3779390))
 * **content/panel:** resolve selector ([ea9f9ad](https://github.com/mycelium-build/datalith-clipper/commit/ea9f9ad80cd303306a29bf6ce5736896e0692e92))
@@ -42,10 +42,10 @@
 * **lib:** template ([084b264](https://github.com/mycelium-build/datalith-clipper/commit/084b264b99246e356608c5cee6fd402b4ad760e7))
 * **lib:** template ([01f4c3f](https://github.com/mycelium-build/datalith-clipper/commit/01f4c3fd9ff5de3645b97f4cc934041804a00f0e))
 * **lib:** template logic ([e318c3f](https://github.com/mycelium-build/datalith-clipper/commit/e318c3fcad2969c8c6035bc89c0aa38b37e39dba))
-* **lib:** vault cache ([5b42bc9](https://github.com/mycelium-build/datalith-clipper/commit/5b42bc94e3b00469acc372615bbd65fc631d3a3a))
+* **lib:** chest cache ([5b42bc9](https://github.com/mycelium-build/datalith-clipper/commit/5b42bc94e3b00469acc372615bbd65fc631d3a3a))
 * LICENSE ([370594b](https://github.com/mycelium-build/datalith-clipper/commit/370594b3ceeceb444593de31103784c01afa0889))
 * **manifest:** browser specific ([daee07d](https://github.com/mycelium-build/datalith-clipper/commit/daee07d87ba1cb3cfc4dcc551e96fc01ee9da74e))
-* now need vault in deeplink ([6f7411a](https://github.com/mycelium-build/datalith-clipper/commit/6f7411abf3fbc7395373c9d3d9dbd9ae26470567))
+* now need chest in deeplink ([6f7411a](https://github.com/mycelium-build/datalith-clipper/commit/6f7411abf3fbc7395373c9d3d9dbd9ae26470567))
 * options style ([7fcc948](https://github.com/mycelium-build/datalith-clipper/commit/7fcc94861477f3efbb62ffe466eb23a0acbb32b1))
 * **options/page:** general display grant text correctly ([727783b](https://github.com/mycelium-build/datalith-clipper/commit/727783b74b9fe4b5332ca5d2a96ce57c374e60bf))
 * **options/pages:** can customize port and URL to Datalith server and ([861ddbe](https://github.com/mycelium-build/datalith-clipper/commit/861ddbe28168d53a4f29dc03038d698d1e3c07ac))
@@ -129,14 +129,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Full-height Panel with template selection, editable properties, markdown content with preview, vault/folder selection, variables view and minimize pill
+- Full-height Panel with template selection, editable properties, markdown content with preview, chest/folder selection, variables view and minimize pill
 - Knap templating engine: variables, CSS-selector extraction, conditionals, loops, set, fallback (`??`) and pipes (`calc`, `join`, `slice`, `date_modify`, …)
 - Page extraction with Defuddle (markdown content, author, description, word count) and an image heuristic (og:image first, keyword/size/aspect filtering)
 - Highlighter: paint page text into session highlights, appended to the note
 - Reader view: distraction-free overlay with configurable font, size, line height and link coloring
 - Interpreter: `{{"prompt"}}` expressions executed through user-configured OpenAI-compatible providers (per-origin optional host permission, 60s timeout, per-render cache, template-level context override)
 - Templates: stored in settings with triggers (URL globs), reorder, delete and a full editor with templating reference sidebar; seeded Default template
-- Settings pages: General (vaults, themes, hotkeys, behavior, export/import), Reader, Interpreter and Templates
+- Settings pages: General (chests, themes, hotkeys, behavior, export/import), Reader, Interpreter and Templates
 - Save pipeline: Local Server client, launch-and-retry via `datalith://launch` when the app is down, optional `datalith://open?path=…` reveal after saving
 - Asset pipeline: themes, icons and fonts synced from the Datalith app repo and built into CSS custom properties and an icon module
 - Chrome and Firefox builds from one codebase with packaging scripts and store listing documentation

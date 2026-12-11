@@ -1,10 +1,10 @@
-export interface Vault {
+export interface Chest {
     name: string
     path: string
 }
 
 export interface SaveNoteRequest {
-    vault: string
+    chest: string
     name: string
     folder?: string
     properties: Record<string, string>
@@ -44,19 +44,32 @@ export class ClipperApi {
         }
     }
 
-    async vaults(): Promise<ApiResult<Vault[]>> {
+    async chests(): Promise<ApiResult<Chest[]>> {
         const compatibility = await this.checkCompatibility()
         if (!compatibility.ok) return compatibility
-        return this.request<Vault[]>("GET", "/api/vaults")
+        const listed = await this.send<Chest[]>("GET", "/api/chests")
+        // Datalith releases from before chests were named only serve `/api/vaults`.
+        if (listed.status === 404) return this.request<Chest[]>("GET", "/api/vaults")
+        return listed.result
     }
 
     async saveNote(note: SaveNoteRequest): Promise<ApiResult<{ path: string }>> {
         const compatibility = await this.checkCompatibility()
         if (!compatibility.ok) return compatibility
-        return this.request("POST", "/api/notes", note)
+        // `vault` is the field name Datalith releases from before chests were named require;
+        // newer releases read `chest` and ignore it.
+        return this.request("POST", "/api/notes", { ...note, vault: note.chest })
     }
 
     private async request<T>(method: string, path: string, body?: unknown): Promise<ApiResult<T>> {
+        return (await this.send<T>(method, path, body)).result
+    }
+
+    private async send<T>(
+        method: string,
+        path: string,
+        body?: unknown,
+    ): Promise<{ result: ApiResult<T>; status?: number }> {
         const headers: Record<string, string> = {
             "Content-Type": "application/json",
         }
@@ -71,7 +84,7 @@ export class ClipperApi {
                 body: body === undefined ? undefined : JSON.stringify(body),
             })
         } catch {
-            return { ok: false, error: "Datalith is unreachable", kind: "unreachable" }
+            return { result: { ok: false, error: "Datalith is unreachable", kind: "unreachable" } }
         }
         if (!response.ok) {
             const detail = await response.json().catch(() => null)
@@ -79,12 +92,14 @@ export class ClipperApi {
                 detail && typeof detail === "object" && "error" in detail
                     ? String((detail as { error: unknown }).error)
                     : `${response.status} ${response.statusText}`
-            return { ok: false, error: message, kind: "http" }
+            return { result: { ok: false, error: message, kind: "http" }, status: response.status }
         }
         try {
-            return { ok: true, data: (await response.json()) as T }
+            return { result: { ok: true, data: (await response.json()) as T } }
         } catch {
-            return { ok: false, error: "Malformed response from Datalith", kind: "http" }
+            return {
+                result: { ok: false, error: "Malformed response from Datalith", kind: "http" },
+            }
         }
     }
 }

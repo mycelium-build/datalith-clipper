@@ -1,13 +1,13 @@
 import browser from "webextension-polyfill"
 
 import { ClipperApi, type SaveNoteRequest } from "../lib/api"
+import { loadChestCache, saveChestCache } from "../lib/chest-cache"
 import type { InterpreterResponse } from "../lib/interpreter"
 import { loadSettings } from "../lib/settings"
-import { loadVaultCache, saveVaultCache } from "../lib/vault-cache"
-import { isCommandMessage, type SaveResponse, type VaultsResponse } from "../shared/messages"
+import { isCommandMessage, type SaveResponse, type ChestsResponse } from "../shared/messages"
+import { resolveChests } from "./chests"
 import { completeWithSettings } from "./interpreter"
 import { saveWithRetry } from "./save-pipeline"
-import { resolveVaults } from "./vaults"
 
 async function sendToActiveTab(message: { type: string }): Promise<void> {
     const [tab] = await browser.tabs.query({ active: true, currentWindow: true })
@@ -24,11 +24,11 @@ async function api(): Promise<ClipperApi> {
     return new ClipperApi(settings.connection.baseUrl, settings.connection.token)
 }
 
-async function handleGetVaults(): Promise<VaultsResponse> {
-    return resolveVaults({
-        fetchVaults: async () => (await api()).vaults(),
-        loadCache: loadVaultCache,
-        saveCache: saveVaultCache,
+async function handleGetChests(): Promise<ChestsResponse> {
+    return resolveChests({
+        fetchChests: async () => (await api()).chests(),
+        loadCache: loadChestCache,
+        saveCache: saveChestCache,
     })
 }
 
@@ -41,8 +41,10 @@ async function handleSaveClip(note: SaveNoteRequest): Promise<SaveResponse> {
             await browser.tabs.create({ url: "datalith://launch", active: false })
         },
         openNote: async (savedNote, path) => {
+            const chest = encodeURIComponent(savedNote.chest)
             await browser.tabs.create({
-                url: `datalith://open?vault=${encodeURIComponent(savedNote.vault)}&path=${encodeURIComponent(path)}`,
+                // `vault` keeps the link working in Datalith releases from before chests were named.
+                url: `datalith://open?chest=${chest}&vault=${chest}&path=${encodeURIComponent(path)}`,
                 active: true,
             })
         },
@@ -75,8 +77,8 @@ browser.runtime.onMessage.addListener((message: unknown) => {
         void browser.runtime.openOptionsPage()
         return undefined
     }
-    if (type === "get-vaults") {
-        return handleGetVaults()
+    if (type === "get-chests") {
+        return handleGetChests()
     }
     if (type === "save-clip") {
         const note = (message as { note?: SaveNoteRequest }).note

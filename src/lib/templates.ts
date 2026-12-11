@@ -4,13 +4,13 @@ export interface Template {
     trigger: string
     noteName: string
     noteFolder: string
-    vault: string
+    chest: string
     properties: { name: string; value: string }[]
     content: string
     context: string
 }
 
-export const LAST_USED_VAULT = "Last used"
+export const LAST_USED_CHEST = "Last used"
 
 export const DEFAULT_TEMPLATE: Template = {
     id: "default",
@@ -18,7 +18,7 @@ export const DEFAULT_TEMPLATE: Template = {
     trigger: "",
     noteName: "{{title}}",
     noteFolder: "Clips",
-    vault: LAST_USED_VAULT,
+    chest: LAST_USED_CHEST,
     properties: [
         { name: "title", value: "{{title}}" },
         { name: "source", value: "{{url}}" },
@@ -51,7 +51,7 @@ export function newTemplate(): Template {
         trigger: "",
         noteName: "{{title}}",
         noteFolder: "Clips",
-        vault: LAST_USED_VAULT,
+        chest: LAST_USED_CHEST,
         properties: [],
         content: "{{content}}",
         context: "",

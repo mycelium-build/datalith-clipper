@@ -1,4 +1,4 @@
-import { LAST_USED_VAULT, type Template } from "./templates"
+import { LAST_USED_CHEST, type Template } from "./templates"
 
 export const DEFAULT_BASE_URL = "http://127.0.0.1:42908"
 
@@ -49,7 +49,7 @@ export interface ClipperSettings {
         saveWithoutOpening: boolean
     }
     lastUsed: {
-        vault: string
+        chest: string
         folder: string
         templateId: string
     }
@@ -107,7 +107,7 @@ export const DEFAULT_SETTINGS: ClipperSettings = {
         saveWithoutOpening: true,
     },
     lastUsed: {
-        vault: "",
+        chest: "",
         folder: "",
         templateId: "default",
     },
@@ -197,7 +197,8 @@ function sanitizeTemplates(value: unknown): Template[] {
             trigger: pickString(candidate.trigger, ""),
             noteName: pickString(candidate.noteName, "{{title}}"),
             noteFolder: pickString(candidate.noteFolder, "Clips"),
-            vault: pickString(candidate.vault, LAST_USED_VAULT),
+            // Templates saved before chests were named store it as `vault`.
+            chest: pickString(candidate.chest ?? candidate.vault, LAST_USED_CHEST),
             properties: sanitizeTemplateProperties(candidate.properties),
             content: pickString(candidate.content, "{{content}}"),
             context: pickString(candidate.context, ""),
@@ -285,7 +286,11 @@ export function mergeDefaults(stored: Partial<ClipperSettings> | undefined): Cli
                 stored.behavior?.saveWithoutOpening ?? defaults.behavior.saveWithoutOpening,
         },
         lastUsed: {
-            vault: pick(stored.lastUsed?.vault, defaults.lastUsed.vault),
+            chest: pick(
+                stored.lastUsed?.chest ??
+                    (stored.lastUsed as { vault?: string } | undefined)?.vault,
+                defaults.lastUsed.chest,
+            ),
             folder: pick(stored.lastUsed?.folder, defaults.lastUsed.folder),
             templateId: pick(stored.lastUsed?.templateId, defaults.lastUsed.templateId),
         },

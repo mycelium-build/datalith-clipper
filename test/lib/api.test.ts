@@ -32,25 +32,25 @@ describe("ClipperApi", () => {
         expect(fetchImpl).not.toBe(fetch)
     })
 
-    it("lists vaults", async () => {
+    it("lists chests", async () => {
         const api = new ClipperApi(
             "http://127.0.0.1:42908",
             "",
-            fetchMock({ body: [{ name: "Notes", path: "/vaults/Notes" }] }),
+            fetchMock({ body: [{ name: "Notes", path: "/chests/Notes" }] }),
         )
-        const result = await api.vaults()
-        expect(result.ok && result.data).toEqual([{ name: "Notes", path: "/vaults/Notes" }])
+        const result = await api.chests()
+        expect(result.ok && result.data).toEqual([{ name: "Notes", path: "/chests/Notes" }])
     })
 
-    it("checks compatibility before the vaults path and sends the bearer token", async () => {
+    it("checks compatibility before the chests path and sends the bearer token", async () => {
         const fetchImpl = fetchMock({ body: [] })
         const api = new ClipperApi("http://127.0.0.1:42908/", "secret", fetchImpl)
-        await api.vaults()
+        await api.chests()
         const [url, init] = (fetchImpl as ReturnType<typeof vi.fn>).mock.calls[1] as [
             string,
             RequestInit,
         ]
-        expect(url).toBe("http://127.0.0.1:42908/api/vaults")
+        expect(url).toBe("http://127.0.0.1:42908/api/chests")
         const headers = init.headers as Record<string, string>
         expect(headers.Authorization).toBe("Bearer secret")
     })
@@ -58,7 +58,7 @@ describe("ClipperApi", () => {
     it("omits the Authorization header without a token", async () => {
         const fetchImpl = fetchMock({ body: [] })
         const api = new ClipperApi("http://127.0.0.1:42908", "", fetchImpl)
-        await api.vaults()
+        await api.chests()
         const [, init] = (fetchImpl as ReturnType<typeof vi.fn>).mock.calls[0] as [
             string,
             RequestInit,
@@ -66,26 +66,51 @@ describe("ClipperApi", () => {
         expect((init.headers as Record<string, string>).Authorization).toBeUndefined()
     })
 
+    it("falls back to /api/vaults on Datalith releases from before chests were named", async () => {
+        const fetchImpl = vi.fn(async (input: string | URL | Request) => {
+            const url = input instanceof Request ? input.url : String(input)
+            if (url.endsWith("/ping")) return Response.json({ app: "datalith", api_version: 1 })
+            if (url.endsWith("/api/vaults")) return Response.json([{ name: "Old", path: "/Old" }])
+            return new Response("", { status: 404, statusText: "Not Found" })
+        }) as unknown as typeof fetch
+        const api = new ClipperApi("http://127.0.0.1:42908", "", fetchImpl)
+        const result = await api.chests()
+        expect(result.ok && result.data).toEqual([{ name: "Old", path: "/Old" }])
+    })
+
+    it("sends the chest under both its new and its former field name", async () => {
+        const fetchImpl = fetchMock({ body: { path: "Clips/Note.md" } })
+        const api = new ClipperApi("http://127.0.0.1:42908", "", fetchImpl)
+        await api.saveNote({ chest: "Notes", name: "Note", properties: {}, content: "" })
+        const [, init] = (fetchImpl as ReturnType<typeof vi.fn>).mock.calls[1] as [
+            string,
+            RequestInit,
+        ]
+        const body = JSON.parse(init.body as string) as Record<string, unknown>
+        expect(body.chest).toBe("Notes")
+        expect(body.vault).toBe("Notes")
+    })
+
     it("surfaces API error messages", async () => {
         const api = new ClipperApi(
             "http://127.0.0.1:42908",
             "",
-            fetchMock({ ok: false, status: 404, body: { error: "Unknown vault" } }),
+            fetchMock({ ok: false, status: 404, body: { error: "Unknown chest" } }),
         )
         const result = await api.saveNote({
-            vault: "Missing",
+            chest: "Missing",
             name: "Note",
             properties: {},
             content: "body",
         })
-        expect(result).toEqual({ ok: false, error: "Unknown vault", kind: "http" })
+        expect(result).toEqual({ ok: false, error: "Unknown chest", kind: "http" })
     })
 
     it("reports unreachable servers", async () => {
         const api = new ClipperApi("http://127.0.0.1:42908", "", () =>
             Promise.reject(new TypeError("Failed to fetch")),
         )
-        const result = await api.vaults()
+        const result = await api.chests()
         expect(result).toEqual({
             ok: false,
             error: "Datalith is unreachable",
@@ -102,7 +127,7 @@ describe("ClipperApi", () => {
                     status: 200,
                 }),
         )
-        const result = await api.vaults()
+        const result = await api.chests()
         expect(result).toEqual({
             ok: false,
             error: "Malformed response from Datalith",
@@ -114,7 +139,7 @@ describe("ClipperApi", () => {
         const fetchImpl = fetchMock({ body: { path: "Clips/Hello.md" } })
         const api = new ClipperApi("http://127.0.0.1:42908", "", fetchImpl)
         const result = await api.saveNote({
-            vault: "Notes",
+            chest: "Notes",
             name: "Hello",
             folder: "Clips",
             properties: { tags: "clips" },
@@ -126,11 +151,12 @@ describe("ClipperApi", () => {
             RequestInit,
         ]
         expect(JSON.parse(init.body as string)).toEqual({
-            vault: "Notes",
+            chest: "Notes",
             name: "Hello",
             folder: "Clips",
             properties: { tags: "clips" },
             content: "body",
+            vault: "Notes",
         })
     })
     it.each([
@@ -140,18 +166,18 @@ describe("ClipperApi", () => {
         [{ api_version: "1" }, "Update Datalith."],
         [null, "Update Datalith."],
     ])(
-        "blocks vault listing and note writes for invalid handshake %j",
+        "blocks chest listing and note writes for invalid handshake %j",
         async (pingBody, message) => {
             const fetchImpl = fetchMock({ pingBody })
             const api = new ClipperApi("http://127.0.0.1:42908", "", fetchImpl)
-            const vaults = await api.vaults()
+            const chests = await api.chests()
             const save = await api.saveNote({
-                vault: "Notes",
+                chest: "Notes",
                 name: "Hello",
                 properties: {},
                 content: "body",
             })
-            for (const result of [vaults, save]) {
+            for (const result of [chests, save]) {
                 expect(result.ok).toBe(false)
                 if (!result.ok) {
                     expect(result.error).toContain(message)

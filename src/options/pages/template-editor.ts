@@ -3,7 +3,7 @@ import browser from "webextension-polyfill"
 import { el } from "../../lib/dom"
 import { validateTemplate } from "../../lib/template"
 import type { Template } from "../../lib/templates"
-import type { VaultsResponse } from "../../shared/messages"
+import type { ChestsResponse } from "../../shared/messages"
 import { dragHandle, makeSortable } from "../dnd"
 import type { PageContext } from "../state"
 import { ensureStoredTemplates } from "../state"
@@ -142,12 +142,12 @@ function buildEditor(ctx: PageContext, template: Template): HTMLElement {
         "Clips",
         (value) => (template.noteFolder = value),
     )
-    const vaultSelect = selectInput(
+    const chestSelect = selectInput(
         [{ value: "Last used", label: "Last used" }],
-        template.vault,
-        (value) => (template.vault = value),
+        template.chest,
+        (value) => (template.chest = value),
     )
-    fillVaultOptions(vaultSelect)
+    fillChestOptions(chestSelect)
     const contextArea = textArea(template.context, "", (value) => (template.context = value), 3)
 
     const contentArea = textArea(template.content, "", (value) => (template.content = value), 14)
@@ -210,7 +210,7 @@ function buildEditor(ctx: PageContext, template: Template): HTMLElement {
                     ),
                     validatedFieldRow("Note name", noteNameInput),
                     validatedFieldRow("Note folder", folderInput),
-                    fieldRow("Vault", vaultSelect),
+                    fieldRow("Chest", chestSelect),
                 ]),
                 pageSection("Properties", [
                     propertyRows,
@@ -297,17 +297,17 @@ function referenceGroup(
     ])
 }
 
-function fillVaultOptions(select: HTMLSelectElement): void {
+function fillChestOptions(select: HTMLSelectElement): void {
     void browser.runtime
-        .sendMessage({ type: "get-vaults" })
+        .sendMessage({ type: "get-chests" })
         .then((response: unknown) => {
-            const vaults = (response as VaultsResponse).ok
-                ? (response as VaultsResponse & { vaults: Array<{ name: string }> }).vaults
+            const chests = (response as ChestsResponse).ok
+                ? (response as ChestsResponse & { chests: Array<{ name: string }> }).chests
                 : []
-            for (const vault of vaults) {
+            for (const chest of chests) {
                 const option = document.createElement("option")
-                option.value = vault.name
-                option.textContent = vault.name
+                option.value = chest.name
+                option.textContent = chest.name
                 select.append(option)
             }
             if (!select.querySelector(`option[value="${CSS.escape(select.value)}"]`)) {

@@ -121,10 +121,10 @@ npm run licenses:check
 
 ## Datalith API compatibility
 
-The Clipper supports Datalith local API version 1. Before listing vaults or saving a note,
+The Clipper supports Datalith local API version 1. Before listing chests or saving a note,
 it calls `/ping` and checks `api_version`, independently of the app's release version.
 A missing or older API version asks the user to update Datalith; a newer version asks
-for a Clipper update. Both block vault requests and note writes. The check runs for each
+for a Clipper update. Both block chest requests and note writes. The check runs for each
 operation; an unreachable app keeps the existing launch-and-retry behavior.
 
 ## Dependency updates

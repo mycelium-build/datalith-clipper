@@ -1,15 +1,15 @@
 # Datalith Clipper
 
-A browser extension (Chrome + Firefox) that clips web pages into [Datalith](https://github.com/mycelium-build/datalith-app), a local-first Vault where notes, links, and tasks sharpen into a monolith that lasts.
+A browser extension (Chrome + Firefox) that clips web pages into [Datalith](https://github.com/mycelium-build/datalith-app), a local-first Chest where notes, links, and tasks sharpen into a monolith that lasts.
 
-Select a vault, review the Clip in the Panel, and save it as a Markdown Note in your vault, everything stays on your machine, talking to the Datalith app over its Local Server.
+Select a chest, review the Clip in the Panel, and save it as a Markdown Note in your chest, everything stays on your machine, talking to the Datalith app over its Local Server.
 
 For more info go to [Datalith's website](https://mycelium-build.github.io/datalith/).
 
 ## Features
 
 - **Clip any page** into a clean Markdown Note: content extracted and converted, with title, author, description and word count resolved automatically
-- **Panel**, a full-height sidebar to review the Clip before saving: edit the name, properties and content with live Markdown preview, pick vault and folder
+- **Panel**, a full-height sidebar to review the Clip before saving: edit the name, properties and content with live Markdown preview, pick chest and folder
 - **Templates**, named recipes that fill the Note for you: variables, CSS-selector extraction, conditionals, loops and pipes. A trigger (URL glob) can auto-select the right Template per site
 - **Interpreter**, optional LLM support that evaluates `{{"prompt"}}` expressions through your own OpenAI-compatible provider (off by default)
 - **Highlights**: paint text on the page in highlighter mode and it lands in the saved Note
@@ -32,7 +32,7 @@ Download the latest zip for your browser from [Releases](https://github.com/myce
 
 1. In Datalith, open **Settings → Clipper** and make sure the Local Server is enabled. If you set a token there, you will need it in the next step.
 2. In the extension's options, under **General → Connection**, check the URL and Port match Datalith's Clipper settings and paste the token if you use one.
-3. Click **Sync** and your vaults appear. That's it: click the toolbar icon on any page to open the Panel and save your first Note.
+3. Click **Sync** and your chests appear. That's it: click the toolbar icon on any page to open the Panel and save your first Note.
 
 ## Support
 

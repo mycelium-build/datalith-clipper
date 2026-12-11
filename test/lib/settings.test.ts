@@ -83,12 +83,22 @@ describe("mergeDefaults", () => {
                 trigger: "",
                 noteName: "{{title}}",
                 noteFolder: "Clips",
-                vault: "Last used",
+                chest: "Last used",
                 properties: [{ name: "title", value: "{{title}}" }],
                 content: "custom",
                 context: "",
             },
         ])
+    })
+
+    it("reads settings saved before chests were named", () => {
+        const stored = {
+            lastUsed: { vault: "Notes", folder: "Clips", templateId: "default" },
+            templates: [{ id: "t1", vault: "Work" }],
+        } as unknown as Parameters<typeof mergeDefaults>[0]
+        const merged = mergeDefaults(stored)
+        expect(merged.lastUsed.chest).toBe("Notes")
+        expect(merged.templates[0]?.chest).toBe("Work")
     })
 })
 

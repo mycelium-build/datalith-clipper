@@ -15,12 +15,12 @@ export interface CommandMessage {
 
 export type BackgroundRequest =
     | { type: "open-settings" }
-    | { type: "get-vaults" }
+    | { type: "get-chests" }
     | { type: "save-clip"; note: SaveNoteRequest }
     | { type: "interpreter-complete"; context: string; prompt: string }
 
-export type VaultsResponse =
-    | { ok: true; vaults: Array<{ name: string; path: string }>; stale?: boolean }
+export type ChestsResponse =
+    | { ok: true; chests: Array<{ name: string; path: string }>; stale?: boolean }
     | { ok: false; error: string }
 
 export type SaveResponse =

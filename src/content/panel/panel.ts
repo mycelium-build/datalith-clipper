@@ -12,11 +12,11 @@ import { resolveTheme } from "../../lib/settings-schema"
 import { renderTemplate, templateErrorMessage } from "../../lib/template"
 import {
     DEFAULT_TEMPLATE,
-    LAST_USED_VAULT,
+    LAST_USED_CHEST,
     resolveTemplates,
     type Template,
 } from "../../lib/templates"
-import type { SaveResponse, VaultsResponse } from "../../shared/messages"
+import type { SaveResponse, ChestsResponse } from "../../shared/messages"
 import type { ClipContext } from "../../shared/variables"
 import { clearHighlights, toggleHighlighter } from "../highlighter"
 import { toggleReader } from "../reader/reader"
@@ -39,7 +39,7 @@ interface DraftState {
     folder: string
     properties: PropertyRow[]
     content: string
-    vault: string
+    chest: string
 }
 
 function contextEntries(context: ClipContext): Array<[string, string]> {
@@ -137,7 +137,7 @@ export class Panel {
             folder: "",
             properties: [],
             content: "",
-            vault: "",
+            chest: "",
         }
         try {
             state.title = await renderTemplate(template.noteName, draft)
@@ -154,11 +154,11 @@ export class Panel {
             this.setStatus(`Template error — ${templateErrorMessage(error)}`, "error")
             return
         }
-        state.vault = template.vault === LAST_USED_VAULT ? settings.lastUsed.vault : template.vault
+        state.chest = template.chest === LAST_USED_CHEST ? settings.lastUsed.chest : template.chest
         this.state = state
         this.populate()
         this.root.classList.remove("is-loading")
-        void this.refreshVaults(settings)
+        void this.refreshChests(settings)
     }
 
     private async switchTemplate(template: Template): Promise<void> {
@@ -331,12 +331,12 @@ export class Panel {
     private folderInput!: HTMLInputElement
     private contentInput!: HTMLTextAreaElement
     private previewPane!: HTMLDivElement
-    private vaultSelect!: HTMLSelectElement
+    private chestSelect!: HTMLSelectElement
     private saveButton!: HTMLButtonElement
     private connectionBanner!: HTMLDivElement
     private connectionMessage!: HTMLDivElement
     private retryButton!: HTMLButtonElement
-    private refreshingVaults = false
+    private refreshingChests = false
     private statusLine!: HTMLDivElement
     private propertiesSection!: HTMLDivElement
     private propertyRows!: HTMLDivElement
@@ -422,7 +422,7 @@ export class Panel {
             className: "retry-button",
             text: "Retry",
             attributes: { type: "button" },
-            events: { click: () => this.settings && this.refreshVaults(this.settings) },
+            events: { click: () => this.settings && this.refreshChests(this.settings) },
         })
         this.connectionBanner = el(
             "div",
@@ -433,20 +433,20 @@ export class Panel {
             [this.connectionMessage, this.retryButton],
         )
         body.append(this.connectionBanner)
-        this.vaultSelect = el("select", {
-            className: "vault-select",
-            attributes: { "aria-label": "Vault" },
-            events: { change: () => this.updateDraft({ vault: this.vaultSelect.value }) },
+        this.chestSelect = el("select", {
+            className: "chest-select",
+            attributes: { "aria-label": "Chest" },
+            events: { change: () => this.updateDraft({ chest: this.chestSelect.value }) },
         })
-        this.vaultSelect.append(
-            el("option", { text: "Loading vaults…", attributes: { value: "" } }),
+        this.chestSelect.append(
+            el("option", { text: "Loading chests…", attributes: { value: "" } }),
         )
         const refresh = el(
             "button",
             {
                 className: "icon-button",
-                attributes: { type: "button", title: "Refresh vaults" },
-                events: { click: () => this.settings && this.refreshVaults(this.settings) },
+                attributes: { type: "button", title: "Refresh chests" },
+                events: { click: () => this.settings && this.refreshChests(this.settings) },
             },
             [icon("refresh")],
         )
@@ -466,7 +466,7 @@ export class Panel {
         )
         body.append(
             el("div", { className: "footer" }, [
-                el("div", { className: "footer-row" }, [this.vaultSelect, refresh]),
+                el("div", { className: "footer-row" }, [this.chestSelect, refresh]),
                 el("div", { className: "footer-row" }, [this.folderInput]),
                 this.saveButton,
             ]),
@@ -673,84 +673,84 @@ export class Panel {
         this.statusLine.className = `status-line${kindClass}`
     }
 
-    private async refreshVaults(settings: ClipperSettings): Promise<void> {
-        if (this.refreshingVaults) return
-        this.refreshingVaults = true
+    private async refreshChests(settings: ClipperSettings): Promise<void> {
+        if (this.refreshingChests) return
+        this.refreshingChests = true
         this.retryButton.disabled = true
         this.retryButton.textContent = "Checking…"
         try {
-            await this.loadVaults(settings)
+            await this.loadChests(settings)
         } catch (error) {
             this.connectionMessage.textContent = errorMessage(error)
             this.connectionBanner.hidden = false
-            this.vaultSelect.disabled = true
+            this.chestSelect.disabled = true
             this.saveButton.disabled = true
         } finally {
-            this.refreshingVaults = false
+            this.refreshingChests = false
             this.retryButton.disabled = false
             this.retryButton.textContent = "Retry"
         }
     }
 
-    private async loadVaults(settings: ClipperSettings): Promise<void> {
-        const response: VaultsResponse = await browser.runtime.sendMessage({
-            type: "get-vaults",
+    private async loadChests(settings: ClipperSettings): Promise<void> {
+        const response: ChestsResponse = await browser.runtime.sendMessage({
+            type: "get-chests",
         })
-        const previous = this.state?.vault ?? settings.lastUsed.vault
-        this.vaultSelect.replaceChildren()
+        const previous = this.state?.chest ?? settings.lastUsed.chest
+        this.chestSelect.replaceChildren()
         if (!response.ok) {
             this.connectionMessage.textContent = response.error
             this.connectionBanner.hidden = false
-            this.vaultSelect.append(
+            this.chestSelect.append(
                 el("option", {
-                    text: "Vaults unavailable",
+                    text: "Chests unavailable",
                     attributes: { value: "" },
                 }),
             )
-            this.vaultSelect.disabled = true
+            this.chestSelect.disabled = true
             this.saveButton.disabled = true
             return
         }
         this.connectionBanner.hidden = true
         this.connectionMessage.textContent = ""
-        this.vaultSelect.disabled = false
+        this.chestSelect.disabled = false
         this.saveButton.disabled = false
         if (response.stale) {
             this.setStatus(
-                "Datalith is not running, showing the vaults from your last sync. Saving will launch it automatically.",
+                "Datalith is not running, showing the chests from your last sync. Saving will launch it automatically.",
                 "muted",
             )
         }
-        if (response.vaults.length === 0) {
-            this.vaultSelect.append(
-                el("option", { text: "No vaults found", attributes: { value: "" } }),
+        if (response.chests.length === 0) {
+            this.chestSelect.append(
+                el("option", { text: "No chests found", attributes: { value: "" } }),
             )
             return
         }
-        for (const vault of response.vaults) {
-            this.vaultSelect.append(
-                el("option", { text: vault.name, attributes: { value: vault.name } }),
+        for (const chest of response.chests) {
+            this.chestSelect.append(
+                el("option", { text: chest.name, attributes: { value: chest.name } }),
             )
         }
-        const selected = response.vaults.some((vault) => vault.name === previous)
+        const selected = response.chests.some((chest) => chest.name === previous)
             ? previous
-            : (response.vaults[0]?.name ?? "")
-        this.vaultSelect.value = selected
-        this.updateDraft({ vault: selected })
+            : (response.chests[0]?.name ?? "")
+        this.chestSelect.value = selected
+        this.updateDraft({ chest: selected })
     }
 
     private async save(): Promise<void> {
         const state = this.state
         const renderer = this.renderer
         if (!state || !renderer) return
-        if (state.vault === "") {
-            this.setStatus("Select a vault first", "error")
+        if (state.chest === "") {
+            this.setStatus("Select a chest first", "error")
             return
         }
         this.saveButton.disabled = true
         this.setStatus("Saving…")
         let note: {
-            vault: string
+            chest: string
             name: string
             folder: string
             properties: Record<string, string>
@@ -767,7 +767,7 @@ export class Panel {
                     })),
             )
             note = {
-                vault: state.vault,
+                chest: state.chest,
                 name: await renderTemplate(state.title, options),
                 folder: await renderTemplate(state.folder, options),
                 properties: Object.fromEntries(properties.map((p) => [p.name, p.value])),
@@ -797,7 +797,7 @@ export class Panel {
         this.setStatus("Saved to Datalith", "success")
         if (this.settings) {
             this.settings.lastUsed = {
-                vault: state.vault,
+                chest: state.chest,
                 folder: state.folder,
                 templateId: state.template.id,
             }

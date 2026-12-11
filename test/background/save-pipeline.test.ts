@@ -4,7 +4,7 @@ import { saveWithRetry, type SavePipelineDeps } from "../../src/background/save-
 import type { ApiResult, SaveNoteRequest } from "../../src/lib/api"
 
 const NOTE: SaveNoteRequest = {
-    vault: "Notes",
+    chest: "Notes",
     name: "Hello",
     folder: "Clips",
     properties: { tags: "clips" },
@@ -36,7 +36,7 @@ const unreachable = (): ApiResult<{ path: string }> => ({
 
 const httpError = (): ApiResult<{ path: string }> => ({
     ok: false,
-    error: "Unknown vault",
+    error: "Unknown chest",
     kind: "http",
 })
 
@@ -80,7 +80,7 @@ describe("saveWithRetry", () => {
         const saveNote = vi.fn(async (): Promise<ApiResult<{ path: string }>> => httpError())
         const d = deps(saveNote)
         const result = await saveWithRetry(NOTE, d)
-        expect(result).toEqual({ ok: false, error: "Unknown vault", launched: false })
+        expect(result).toEqual({ ok: false, error: "Unknown chest", launched: false })
         expect(d.launch).not.toHaveBeenCalled()
         expect(saveNote).toHaveBeenCalledTimes(1)
     })

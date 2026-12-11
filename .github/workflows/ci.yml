@@ -5,6 +5,10 @@ on:
     push:
         branches:
             - main
+    # The merge queue tests each group of pull requests merged onto the latest main before main moves.
+    merge_group:
+        types:
+            - checks_requested
 
 # Cancel superseded PR runs only; every push to main keeps its own result.
 concurrency:
@@ -16,7 +20,7 @@ permissions:
 
 # A job is skipped only on an explicit answer (verified 'true', code 'false'): an empty output from a failed job runs everything.
 jobs:
-    # On main, skip everything when the pull request that was just merged already verified this tree.
+    # On main, skip everything when the merge queue (or the pull request merged outside it) already verified this tree.
     reuse:
         if: github.event_name == 'push'
         runs-on: ubuntu-latest
@@ -43,7 +47,8 @@ jobs:
               run: scripts/ci/verified-tree.sh
 
     # Decides whether anything that is tested changed. Pull requests are compared with the base branch
-    # (the checkout is the merge commit, whose first parent is the base); pushes with the previous tip.
+    # (the checkout is the merge commit, whose first parent is the base); merge queue groups with the
+    # main they build on; pushes with the previous tip.
     changes:
         needs: reuse
         if: ${{ !cancelled() && needs.reuse.outputs.verified != 'true' }}
@@ -63,9 +68,14 @@ jobs:
               env:
                   EVENT: ${{ github.event_name }}
                   BEFORE: ${{ github.event.before }}
+                  QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
               run: |
                   if [ "$EVENT" = pull_request ]; then
                       base=HEAD^1
+                  elif [ "$EVENT" = merge_group ]; then
+                      # A merge queue group builds on the main it names.
+                      base="$QUEUE_BASE"
+                      git fetch --no-tags --depth=1 origin "$base" || base=""
                   else
                       base="$BEFORE"
                       git fetch --no-tags --depth=1 origin "$base" || base=""

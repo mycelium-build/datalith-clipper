@@ -1,6 +1,7 @@
 name: Security audit
 
 # Advisories change over time, not with a commit: check them once a day on main instead of on every PR.
+# One issue tracks a failure: opened on the first failing day, commented on later ones, closed once main passes again.
 on:
     schedule:
         - cron: "17 6 * * *"
@@ -35,6 +36,18 @@ jobs:
               run: |
                   set -o pipefail
                   npm audit --audit-level=high 2>&1 | tee audit.txt
+
+            - name: Close the issue
+              if: success()
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+              run: |
+                  title="npm audit found vulnerable dependencies"
+                  existing="$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')"
+                  if [ -n "$existing" ]; then
+                      gh issue close "$existing" --reason completed --comment "\`npm audit --audit-level=high\` passes on main again: $RUN_URL"
+                  fi
 
             - name: Report failure in an issue
               if: failure() && steps.audit.outcome == 'failure'

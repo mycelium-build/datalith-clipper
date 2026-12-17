@@ -17,6 +17,12 @@
             "groupName": "vite-plus",
             "separateMajorMinor": false,
             "commitMessagePrefix": "chore(deps):"
+        },
+        {
+            "description": "npm cannot move an overridden package in the lock file alone (EOVERRIDE): raise the override range instead.",
+            "matchDepTypes": ["overrides"],
+            "matchCurrentValue": "/^\\^/",
+            "rangeStrategy": "bump"
         }
     ]
 }

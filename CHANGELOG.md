@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.1](https://github.com/mycelium-build/datalith-clipper/compare/v0.1.0...v0.1.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** override the dependencies npm audit flags ([01b517e](https://github.com/mycelium-build/datalith-clipper/commit/01b517eee7d98822180bb0a1a02f6b0abac87bda))
+* **deps:** update dependency defuddle to v0.19.13 ([9ed7fea](https://github.com/mycelium-build/datalith-clipper/commit/9ed7fea2cddf940561dc7f39dcfa4df146ba9d77))
+* **deps:** update dependency defuddle to v0.19.6 ([64b3ee4](https://github.com/mycelium-build/datalith-clipper/commit/64b3ee4f4d093c1bae179b372d550f5955c41692))
+* **deps:** update dependency dompurify to v3.5.1 ([9733aac](https://github.com/mycelium-build/datalith-clipper/commit/9733aacf062ef87df75444179d34c26fbd5674d4))
+* **deps:** update major dependencies ([9be4077](https://github.com/mycelium-build/datalith-clipper/commit/9be4077d881b55ddc8e1695f62484ac8dbb3f563))
+* **deps:** update minor dependencies ([616eab8](https://github.com/mycelium-build/datalith-clipper/commit/616eab87db3b0ae44db2ae9ee0556e57733c41a9))
+* **deps:** update patch dependencies ([1c18c14](https://github.com/mycelium-build/datalith-clipper/commit/1c18c14be2e7b325d7f422b1fcdc4cda87f33f3a))
+
 ## 0.1.0 (2026-11-08)
 
 

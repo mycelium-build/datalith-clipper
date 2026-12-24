@@ -12,13 +12,10 @@ import themesCss from "../../styles/themes.css"
 const HOST_ID = "datalith-clipper-reader"
 
 class Reader {
-    private host: HTMLElement
     private shadow: ShadowRoot
-    private root: HTMLDivElement
     private listeners = new AbortController()
 
     private constructor(host: HTMLElement, settings: ClipperSettings, title: string, html: string) {
-        this.host = host
         this.shadow = host.shadowRoot as ShadowRoot
         const theme = resolveTheme(settings)
         const style = document.createElement("style")
@@ -44,7 +41,6 @@ class Reader {
         for (const [name, value] of Object.entries(readerStyleVars(settings))) {
             root.style.setProperty(name, value)
         }
-        this.root = root
         this.shadow.replaceChildren(style, root)
         this.shadow.addEventListener(
             "keydown",
@@ -77,9 +73,11 @@ class Reader {
 
     static close(): void {
         if (!Reader.current) return
-        Reader.current.listeners.abort()
-        Reader.current.host.dataset.readerOpen = "false"
-        Reader.current.shadow.replaceChildren()
+        const { listeners, shadow } = Reader.current
+        const host = shadow.host as HTMLElement
+        listeners.abort()
+        host.dataset.readerOpen = "false"
+        shadow.replaceChildren()
         Reader.current = null
     }
 }

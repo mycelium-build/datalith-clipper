@@ -257,7 +257,7 @@ export class Panel {
         })
         this.templateSelect = select
         const actions: Array<[string, string, string, () => void]> = [
-            ["variables", "variables", "Variables", () => this.toggleVariables(true)],
+            ["variables", "columns", "Variables", () => this.toggleVariables(true)],
             ["highlighter", "pen", "Highlighter", () => this.toggleHighlighter()],
             ["reader", "eye", "Reader", () => toggleReader()],
             [

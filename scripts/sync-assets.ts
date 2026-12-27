@@ -49,7 +49,7 @@ export async function syncAssets(): Promise<string> {
         copiedCount += await copyTree(sourcePath, destinationPath)
     }
 
-    const clipperSource = path.join(sourceRoot, "assets", "icons", "clipper.svg")
+    const clipperSource = path.join(sourceRoot, "assets", "icons", "paperclip.svg")
     const iconsDestination = path.join(siteRoot, "public", "icons")
     await mkdir(iconsDestination, { recursive: true })
     const ACCENT = "#1e8dff"

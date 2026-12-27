@@ -38,7 +38,7 @@ const ctx: PageContext = {
 
 function brand(): HTMLElement {
     return el("div", { className: "brand" }, [
-        icon("clipper", "brand-mark"),
+        icon("paperclip", "brand-mark"),
         el("h1", { text: "Settings" }),
     ])
 }

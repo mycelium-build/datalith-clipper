@@ -49,7 +49,7 @@
     "overrides": {
         "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
         "vitest": "5.1.2",
-        "tar": "^8.1.12",
+        "tar": "^8.2.1",
         "glob": "^15.0.9",
         "@npmcli/arborist": {
             "minimatch": "^11.0.20"

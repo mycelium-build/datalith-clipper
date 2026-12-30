@@ -50,12 +50,12 @@
         "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
         "vitest": "5.1.2",
         "tar": "^8.1.12",
-        "glob": "^15.0.9",
+        "glob": "^15.0.16",
         "@npmcli/arborist": {
             "minimatch": "^11.0.20"
         },
         "policygen": {
-            "i18next": "^27.2.16"
+            "i18next": "^27.2.17"
         }
     },
     "devEngines": {

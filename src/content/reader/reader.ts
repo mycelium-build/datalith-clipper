@@ -14,15 +14,23 @@ const HOST_ID = "datalith-clipper-reader"
 class Reader {
     private shadow: ShadowRoot
     private listeners = new AbortController()
+    private previousFocus = deepActiveElement()
 
     private constructor(host: HTMLElement, settings: ClipperSettings, title: string, html: string) {
         this.shadow = host.shadowRoot as ShadowRoot
         const theme = resolveTheme(settings)
         const style = document.createElement("style")
         style.textContent = `${themesCss}\n${readerCss}`
-        const root = el("div", { className: "reader-root", dataset: { datalithTheme: theme.id } })
+        const root = el("div", {
+            className: "reader-root",
+            attributes: { tabindex: "-1" },
+            dataset: { datalithTheme: theme.id },
+        })
         const article = el("div", { className: "reader-article" })
         article.innerHTML = DOMPurify.sanitize(html)
+        const scroll = el("div", { className: "reader-scroll", attributes: { tabindex: "-1" } }, [
+            article,
+        ])
         root.append(
             el("div", { className: "reader-header" }, [
                 el("span", { className: "reader-title", text: title || "Reader" }),
@@ -36,7 +44,7 @@ class Reader {
                     [icon("close")],
                 ),
             ]),
-            el("div", { className: "reader-scroll" }, [article]),
+            scroll,
         )
         for (const [name, value] of Object.entries(readerStyleVars(settings))) {
             root.style.setProperty(name, value)
@@ -49,6 +57,8 @@ class Reader {
             },
             { signal: this.listeners.signal },
         )
+        // Escape only reaches the reader when it holds the focus.
+        scroll.focus({ preventScroll: true })
     }
 
     static async toggle(): Promise<void> {
@@ -72,14 +82,26 @@ class Reader {
     static current: Reader | null = null
 
     static close(): void {
-        if (!Reader.current) return
-        const { listeners, shadow } = Reader.current
-        const host = shadow.host as HTMLElement
-        listeners.abort()
-        host.dataset.readerOpen = "false"
-        shadow.replaceChildren()
+        Reader.current?.destroy()
         Reader.current = null
     }
+
+    destroy(): void {
+        const hadFocus = this.shadow.activeElement !== null
+        this.listeners.abort()
+        ;(this.shadow.host as HTMLElement).dataset.readerOpen = "false"
+        this.shadow.replaceChildren()
+        if (hadFocus && this.previousFocus instanceof HTMLElement) {
+            this.previousFocus.focus({ preventScroll: true })
+        }
+    }
+}
+
+/** The focused element, looked up through open shadow roots such as the clipper panel. */
+function deepActiveElement(): Element | null {
+    let active = document.activeElement
+    while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement
+    return active
 }
 
 function ensureHost(): HTMLElement {

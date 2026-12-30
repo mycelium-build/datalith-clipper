@@ -45,6 +45,22 @@ Before submitting a pull request, verify the result with:
 npm run licenses:check
 ```
 
+## Dependency Overrides
+
+The `htmlparser2` entry in `overrides` (`package.json`) is temporary. `linkedom` 0.18.15, which the tests use, depends on `htmlparser2` 10, which brings in `domutils` 3.2.2 and its six security advisories. The override forces `htmlparser2` 12, which uses the fixed `domutils` 4, although `linkedom` does not officially support it yet.
+
+Remove it once the installed `linkedom` depends on `htmlparser2` 12 or later. To check, run:
+
+```bash
+npm explain htmlparser2
+```
+
+While the override is needed, the output says `(was "^10.1.0") from linkedom`. To remove it:
+
+1. Delete the `htmlparser2` line from `overrides` in `package.json`.
+2. Run `npm install`, then `npm run licenses:check`.
+3. Check that `npm audit` reports no vulnerability on `domutils`.
+
 ## Development Setup
 
 ### Prerequisites

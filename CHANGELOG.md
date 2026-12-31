@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.2](https://github.com/mycelium-build/datalith-clipper/compare/v0.1.1...v0.1.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** update patch dependencies ([6cb0f40](https://github.com/mycelium-build/datalith-clipper/commit/6cb0f40ab6ca06429947165f19cc634b944816a2))
+
+
+### Reverts
+
+* chore(icons): follow the new icon names of the app ([f6b2d97](https://github.com/mycelium-build/datalith-clipper/commit/f6b2d972b830442e389ebfa3ce27c16d43936735))
+
 ## [0.1.1](https://github.com/mycelium-build/datalith-clipper/compare/v0.1.0...v0.1.1) (2026-12-24)
 
 
